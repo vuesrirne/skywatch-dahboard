@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07111f" />
+  <title>SkyWatch | Flight Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="SkyWatch home">
+        <span class="brand-mark"><i class="plane-mark">✈</i><span></span></span>
+        <span><strong>SKYWATCH</strong><small>FLIGHT INTELLIGENCE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="overview"><span>▦</span> Overview</button>
+        <button class="nav-item" data-page="tracking"><span>◎</span> Live tracking</button>
+        <button class="nav-item" data-page="anomalies"><span>⌁</span> Anomaly centre <b class="nav-count">—</b></button>
+        <button class="nav-item" data-page="flights"><span>✈</span> Flight explorer</button>
+        <button class="nav-item" data-page="airports"><span>⌖</span> Infrastructure explorer</button>
+        <button class="nav-item" data-page="airport-intel"><span>◈</span> Airport intelligence</button>
+        <button class="nav-item" data-page="analytics"><span>▥</span> Analytics & reports</button>
+      </nav>
+      <div class="side-label lower-label">SYSTEM</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="settings"><span>⚙</span> Data & settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <div class="connection-top"><span class="pulse-dot muted"></span><strong>Backend not connected</strong></div>
+          <p>Start the backend service to retrieve live aircraft observations.</p>
+          <span class="connection-tag">FRONTEND PREVIEW</span>
+        </div>
+        <div class="profile-row"><div class="avatar">SW</div><div><strong>SkyWatch Console</strong><small>Monitoring workspace</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+          <div><div class="eyebrow">AVIATION INTELLIGENCE PLATFORM</div><h1 id="pageTitle">Overview</h1></div>
+        </div>
+        <div class="top-actions">
+          <div class="system-status"><span class="pulse-dot muted"></span><span>Awaiting live data</span></div>
+          <div class="clock-box"><span class="clock-label">LOCAL SYSTEM TIME</span><strong id="clock">--:--:--</strong><small id="dateLine">Loading date…</small></div>
+          <button class="icon-button" id="refreshButton" title="Refresh preview">↻</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-view active" id="page-overview">
+          <div class="welcome-row">
+            <div><div class="eyebrow cyan">LIVE OPERATIONS / OVERVIEW</div><h2>Flight activity, <span>in focus.</span></h2><p class="subheading">A unified view of aircraft activity and anomaly signals across your selected airspace.</p></div>
+            <div class="scope-switch" role="group" aria-label="Monitoring scope">
+              <button class="scope-btn active" data-scope="world">🌐 Worldwide</button>
+              <button class="scope-btn" data-scope="india">🇮🇳 India</button>
+            </div>
+          </div>
+          <div class="preview-banner"><span class="preview-icon">ⓘ</span><div><strong>Live operations console</strong><span>Aircraft and statistics are populated from the backend snapshot. No synthetic aircraft are displayed.</span></div><span class="preview-pill">BACKEND SNAPSHOT</span></div>
+
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-head"><span>Aircraft in view</span><span class="metric-icon blue">✈</span></div><div class="metric-value" id="aircraftMetric">—</div><div class="metric-foot"><span class="neutral-dot"></span>Waiting for first snapshot</div></article>
+            <article class="metric-card"><div class="metric-head"><span>Active anomalies</span><span class="metric-icon red">⌁</span></div><div class="metric-value" id="anomalyMetric">—</div><div class="metric-foot"><span class="neutral-dot"></span>Rule-based event count</div></article>
+            <article class="metric-card"><div class="metric-head"><span>Data freshness</span><span class="metric-icon green">◷</span></div><div class="metric-value metric-word">—</div><div class="metric-foot">No observation received yet</div></article>
+            <article class="metric-card"><div class="metric-head"><span>Airports indexed</span><span class="metric-icon violet">⌖</span></div><div class="metric-value">86K<span class="metric-unit">+</span></div><div class="metric-foot"><span class="good-dot"></span>Loaded from supplied airport file</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel map-panel">
+              <div class="panel-heading"><div><div class="panel-kicker">AIRSPACE OVERVIEW</div><h3>Live flight map</h3></div><div class="map-legend"><span><i class="legend-dot aircraft-dot"></i>Aircraft</span><span><i class="legend-dot alert-dot"></i>Flagged</span></div></div>
+              <div class="map-toolbar"><span class="map-scope-label" id="mapScopeLabel">WORLDWIDE AIRSPACE</span><span class="map-demo-label">LIVE FEED WHEN CONNECTED</span></div>
+              <div id="flightMap" class="flight-map"><div class="map-loading"><span class="loader"></span><strong>Preparing map layer…</strong></div></div>
+              <div class="map-footer"><span><i class="pulse-dot muted"></i> Latest stored aircraft snapshot · source updates on collector schedule</span><button class="text-button" data-goto="tracking">Open full tracker ↗</button></div>
+            </article>
+            <article class="panel alert-panel">
+              <div class="panel-heading"><div><div class="panel-kicker">FLIGHT SAFETY INTELLIGENCE</div><h3>Recent anomaly signals</h3></div><button class="text-button" data-goto="anomalies">View all ↗</button></div>
+              <div class="empty-state"><div class="empty-orbit">⌁</div><strong>No open anomaly events</strong><p>The backend checks received aircraft observations against candidate rules. This panel stays empty when no qualifying events are recorded.</p><span class="status-outline">NO OPEN EVENTS</span></div>
+            </article>
+          </div>
+          <div class="lower-grid">
+            <article class="panel table-panel"><div class="panel-heading"><div><div class="panel-kicker">AIRCRAFT ACTIVITY</div><h3>Latest observations</h3></div><button class="text-button" data-goto="flights">Explore flights ↗</button></div><div class="table-wrap"><table><thead><tr><th>FLIGHT / CALLSIGN</th><th>ALTITUDE</th><th>GROUND SPEED</th><th>HEADING</th><th>DATA AGE</th><th>STATUS</th></tr></thead><tbody><tr><td colspan="6" class="table-empty">Live aircraft observations will populate this table.</td></tr></tbody></table></div></article>
+            <article class="panel feed-panel"><div class="panel-heading"><div><div class="panel-kicker">SYSTEM ACTIVITY</div><h3>Event stream</h3></div><span class="tiny-live"><i class="pulse-dot muted"></i> IDLE</span></div><div class="event-empty"><span class="event-line"></span><div><strong>Waiting for first event</strong><p>API connection, data ingestion and anomaly events will be logged here.</p></div></div></article>
+          </div>
+        </div>
+
+        <div class="page-view" id="page-tracking">
+          <div class="page-intro"><div class="eyebrow cyan">AIRSPACE / TRACKING</div><h2>Live flight tracking</h2><p class="subheading">Explore aircraft positions across worldwide airspace or narrow the view to India.</p></div>
+          <div class="scope-switch page-scope"><button class="scope-btn active" data-scope="world">🌐 Worldwide</button><button class="scope-btn" data-scope="india">🇮🇳 India</button></div>
+          <div class="panel full-map-panel"><div class="panel-heading"><div><div class="panel-kicker">GEOSPATIAL MONITOR</div><h3>Aircraft position layer</h3></div><span class="preview-pill">LIVE MAP</span></div><div id="trackingMap" class="tracking-map"></div><div class="map-footer"><span>Map tiles require an internet connection. Aircraft overlay awaits backend data.</span><span id="trackingScopeText">Scope: Worldwide</span></div></div>
+          <div class="panel filter-panel"><div class="filter-title"><strong>Flight filters</strong><span>Filters become active with live telemetry.</span></div><div class="filter-controls"><input id="flightSearch" type="search" placeholder="Search callsign or ICAO24…" disabled><select disabled><option>All aircraft</option><option>Flagged only</option></select><select disabled><option>All signal states</option><option>Recent</option><option>Stale</option></select><button class="secondary-button" disabled>Apply filters</button></div></div>
+        </div>
+
+        <div class="page-view" id="page-anomalies">
+          <div class="page-intro"><div class="eyebrow cyan">INTELLIGENCE / DETECTION</div><h2>Anomaly centre</h2><p class="subheading">A review workspace for unusual flight-data patterns. Alerts are not official aviation safety determinations.</p></div>
+          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-head"><span>Unresolved events</span><span class="metric-icon red">⌁</span></div><div class="metric-value">—</div><div class="metric-foot">Awaiting detection engine</div></article><article class="metric-card"><div class="metric-head"><span>Critical priority</span><span class="metric-icon amber">!</span></div><div class="metric-value">—</div><div class="metric-foot">No events loaded</div></article><article class="metric-card"><div class="metric-head"><span>Reviewed today</span><span class="metric-icon green">✓</span></div><div class="metric-value">—</div><div class="metric-foot">No review records</div></article><article class="metric-card"><div class="metric-head"><span>Detection engine</span><span class="metric-icon violet">⌘</span></div><div class="metric-value metric-word">Offline</div><div class="metric-foot">Backend integration pending</div></article></div>
+          <div class="panel"><div class="panel-heading"><div><div class="panel-kicker">EVENT REGISTER</div><h3>Detected anomaly events</h3></div><span class="status-outline">BACKEND EVENT REGISTER</span></div><div class="empty-large"><div class="empty-orbit">⌁</div><strong>Events will appear when telemetry is connected</strong><p>Planned checks include altitude and speed deviations, unusual heading changes, emergency squawk codes and stale or missing observations.</p></div></div>
+          <div class="note-card"><strong>Detection design note</strong><p>Each event will include the aircraft identifier, observation timestamp, rule triggered, measured value, baseline or threshold, explanation and review status. Rules will be validated before operational interpretation.</p></div>
+        </div>
+
+        <div class="page-view" id="page-flights">
+          <div class="page-intro"><div class="eyebrow cyan">AIRCRAFT / EXPLORER</div><h2>Flight explorer</h2><p class="subheading">Search live aircraft by callsign, ICAO24 or country and inspect their latest reported state.</p></div>
+          <div class="panel filter-panel"><div class="filter-title"><strong>Search aircraft</strong><span id="flightResultCount">Loading current snapshot…</span></div><div class="filter-controls"><input id="explorerSearch" type="search" placeholder="e.g. AIC, Vistara, India, 800xxx"><button class="secondary-button" id="explorerSearchBtn">Search</button><button class="secondary-button" id="explorerClearBtn">Clear</button></div></div>
+          <div class="panel"><div class="panel-heading"><div><div class="panel-kicker">LIVE AIRCRAFT DIRECTORY</div><h3>Aircraft observations</h3></div><span class="preview-pill" id="explorerStatus">SNAPSHOT</span></div><div class="table-wrap"><table><thead><tr><th>CALLSIGN / ICAO24</th><th>COUNTRY</th><th>ALTITUDE</th><th>SPEED</th><th>HEADING</th><th>LAST CONTACT</th></tr></thead><tbody id="explorerRows"><tr><td colspan="6" class="table-empty">Waiting for backend…</td></tr></tbody></table></div></div>
+          <div class="panel" id="flightDetail"><div class="empty-large"><strong>Select a flight</strong><p>Choose a flight from the directory to view its latest details and stored observation history.</p></div></div>
+        </div>
+
+        <div class="page-view" id="page-airports">
+          <div class="page-intro"><div class="eyebrow cyan">INFRASTRUCTURE / AIRPORTS</div><h2>Infrastructure explorer</h2><p class="subheading">Search the indexed airport directory, inspect runways and explore airport activity reference data.</p></div>
+          <div class="panel filter-panel"><div class="filter-title"><strong>Airport directory</strong><span id="airportResultCount">Search by name, city, ICAO or IATA code</span></div><div class="filter-controls"><input id="airportSearch" type="search" placeholder="Try Hyderabad, DEL, Heathrow…"><button class="secondary-button" id="airportSearchBtn">Search airports</button></div><div id="airportRows" class="result-list"><div class="empty-large"><strong>Search for an airport</strong><p>Airport and runway records are indexed locally from the supplied CSV reference datasets.</p></div></div></div>
+          <div class="panel"><div class="panel-heading"><div><div class="panel-kicker">AIRPORT INTELLIGENCE</div><h3>Selected airport</h3></div><span class="preview-pill">REFERENCE DATA</span></div><div id="airportDetail" class="empty-large"><strong>No airport selected</strong><p>Select a search result to inspect location, elevation, codes and runway information.</p></div></div>
+        </div>
+
+        <div class="page-view" id="page-airport-intel">
+          <div class="page-intro"><div class="eyebrow cyan">INTELLIGENCE / AIRPORTS</div><h2>Airport intelligence</h2><p class="subheading">Explore indexed airport coverage and find airports nearest to a location. This is reference intelligence, not a live ATC or official arrival/departure feed.</p></div>
+          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-head"><span>Indexed airports</span></div><div class="metric-value" id="intelAirportCount">—</div><div class="metric-foot">Reference records</div></article><article class="metric-card"><div class="metric-head"><span>Indexed runways</span></div><div class="metric-value" id="intelRunwayCount">—</div><div class="metric-foot">Reference records</div></article><article class="metric-card"><div class="metric-head"><span>Observed aircraft</span></div><div class="metric-value" id="intelAircraftCount">—</div><div class="metric-foot">Current selected scope</div></article><article class="metric-card"><div class="metric-head"><span>Feed freshness</span></div><div class="metric-value" id="intelFreshness">—</div><div class="metric-foot">OpenSky collector status</div></article></div>
+          <div class="panel filter-panel"><div class="filter-title"><strong>Nearest airport lookup</strong><span>Enter decimal latitude and longitude</span></div><div class="filter-controls"><input id="nearLat" type="number" step="any" placeholder="Latitude e.g. 17.2403"><input id="nearLon" type="number" step="any" placeholder="Longitude e.g. 78.4294"><button class="secondary-button" id="nearestBtn">Find nearest airports</button></div><div id="nearestResults" class="result-list"></div></div>
+          <div class="panel"><div class="panel-heading"><div><div class="panel-kicker">DATA COVERAGE</div><h3>Reference database notes</h3></div></div><div class="note-card"><p>Airport and runway counts come from the included reference CSV files. They describe the dataset, not real-time airport operating status. Live airport arrival/departure boards require a separate flight schedule or airport operations data provider.</p></div></div>
+        </div>
+
+        <div class="page-view" id="page-analytics">
+          <div class="page-intro"><div class="eyebrow cyan">INSIGHTS / REPORTING</div><h2>Analytics & reports</h2><p class="subheading">Summaries are calculated from stored OpenSky observations. Empty history is shown honestly until collection begins.</p></div>
+          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-head"><span>Aircraft in snapshot</span></div><div class="metric-value" id="analyticsAircraft">—</div><div class="metric-foot">Current selected scope</div></article><article class="metric-card"><div class="metric-head"><span>Stored observations</span></div><div class="metric-value" id="analyticsObservations">—</div><div class="metric-foot">Historical records</div></article><article class="metric-card"><div class="metric-head"><span>Airports indexed</span></div><div class="metric-value" id="analyticsAirports">—</div><div class="metric-foot">Reference database</div></article><article class="metric-card"><div class="metric-head"><span>Runways indexed</span></div><div class="metric-value" id="analyticsRunways">—</div><div class="metric-foot">Reference database</div></article></div>
+          <div class="panel"><div class="panel-heading"><div><div class="panel-kicker">AIRCRAFT BY COUNTRY</div><h3>Top observed origin countries</h3></div></div><div id="countryStats" class="result-list">Loading country statistics…</div></div>
+          <div class="panel report-panel"><div class="panel-heading"><div><div class="panel-kicker">REPORT BUILDER</div><h3>Export operational data</h3></div></div><p class="subheading">Download a CSV report from the locally stored observations or anomaly register. Reports include only records actually collected.</p><div class="report-controls"><select id="reportScope"><option value="world">Worldwide</option><option value="india">India</option></select><select id="reportKind"><option value="activity">Flight activity observations</option><option value="anomalies">Anomaly register</option></select><button class="primary-button" id="downloadReport">Download CSV report</button></div><p id="reportMessage" class="subheading" aria-live="polite"></p></div>
+        </div>
+
+        <div class="page-view" id="page-settings">
+          <div class="page-intro"><div class="eyebrow cyan">CONFIGURATION / SYSTEM</div><h2>Data & settings</h2><p class="subheading">Connection state, data-source configuration and monitoring preferences.</p></div>
+          <div class="settings-grid"><div class="panel setting-card"><div class="setting-icon">◉</div><div><h3>OpenSky Network</h3><p>Live aircraft state-vector source. Authentication, request limits and coverage will be handled by the backend service.</p><span class="status-outline">NOT CONNECTED</span></div></div><div class="panel setting-card"><div class="setting-icon">▤</div><div><h3>Airport reference data</h3><p>Provided airport and runway CSV datasets will be loaded into the local data store.</p><span class="status-outline">PENDING IMPORT</span></div></div><div class="panel setting-card"><div class="setting-icon">⌁</div><div><h3>Anomaly detection engine</h3><p>Rule-based checks will evaluate new observations and write explainable events.</p><span class="status-outline">NOT CONNECTED</span></div></div><div class="panel setting-card"><div class="setting-icon">⟳</div><div><h3>Continuous monitoring</h3><p>The service will run independently of a browser tab when deployed on an always-on host.</p><span class="status-outline">DEPLOYMENT REQUIRED</span></div></div></div>
+          <div class="note-card"><strong>Important about 24/7 availability</strong><p>A website open in a browser cannot keep the data collector running after the computer is shut down. For continuous worldwide monitoring, we will deploy the backend collector on an always-on server or cloud host, with automatic restart, logging and health checks. The website will connect to that service whenever someone opens it.</p></div>
+        </div>
+        <footer class="footer"><span>SKYWATCH <i>•</i> FLIGHT INTELLIGENCE</span><span>Live source: OpenSky Network · coverage and refresh depend on source access</span></footer>
+      </section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
