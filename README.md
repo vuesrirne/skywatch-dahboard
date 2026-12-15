@@ -1,42 +1,56 @@
-# SkyWatch backend
+# SkyWatch — Live Flight Tracking & Aviation Explorer
 
-## What this backend does
-- Fetches live aircraft positions from the adsb.fi open data API (ten regional areas), in a background thread when run locally and on demand on the hosted site.
-- Stores the latest aircraft states and timestamped observations in SQLite.
-- Creates explainable anomaly review events for selected data patterns.
-- Supports worldwide and approximate India-airspace views.
-- Imports the supplied airport and runway CSV files into SQLite.
-- Provides REST endpoints consumed by the SkyWatch frontend.
-- Serves the frontend and API together on port 8000.
+SkyWatch is a local Flask application that collects live aircraft positions from the adsb.fi open data API, stores observations in SQLite, and serves a browser dashboard.
 
-## Important live-data limitations
-adsb.fi provides crowdsourced ADS-B coverage, not a guaranteed complete list of every aircraft. Coverage varies by receiver availability, aircraft equipment and location, and this project queries ten regional areas rather than the whole globe. The local collector defaults to a 15-minute interval; on the hosted site, data older than 10 minutes is refreshed when API requests arrive, and `/cron-refresh` forces a refresh.
+## Start on Windows
 
-The frontend refresh interval is separate from the collector interval. Refreshing the website every 20 seconds reads the latest locally stored snapshot; it does not make a new provider request every 20 seconds.
-
-The India scope is a geographic bounding box approximation, not an official FIR or national boundary polygon. Aircraft positions in nearby border areas may be included.
-
-Automated anomaly results are candidate data-quality/behaviour signals for educational review. They are not certified aviation safety alerts, and the system must not be used for operational flight decisions. A reported squawk code is a transponder observation, not independent confirmation of an emergency.
-
-## Windows setup
-1. Extract the complete `SkyWatch_Project` folder.
-2. Open the folder in VS Code.
-3. Double-click `backend/start_windows.bat`, or run it from a terminal.
-4. Open http://127.0.0.1:8000
-5. The first start imports airport/runway CSVs. This can take a little time.
-6. Keep the terminal and computer running for local continuous collection.
-
-The batch file creates a virtual environment and installs dependencies. If Python's launcher `py` is unavailable, create the venv manually with `python -m venv .venv`.
+1. Extract the ZIP.
+2. Open `SkyWatch_Project/backend`.
+3. Double-click `start_windows.bat`.
+4. On first launch, the script creates `.venv`, installs dependencies and creates `.env` from `.env.example`.
+5. Open **http://127.0.0.1:8000** in Chrome. Keep the terminal open while collecting data.
 
 ## Data source
-The live feed (adsb.fi) needs no API key. If the provider rate-limits the collector, the backend records the error and retries later. The OpenSky credential settings in `.env.example` belong to the original `config.py` and are not used by the current `opensky_client.py`.
 
-Local operation stops if the computer sleeps, shuts down, loses power/internet or the terminal process is closed. For genuine public 24/7 availability:
-- Deploy this service to an always-on server/VM/container host.
-- Configure persistent disk storage for `data/skywatch.db`.
-- Configure a process manager/container restart policy and health checks.
-- Use HTTPS and add authentication/rate limiting before making admin actions public.
-- Ensure the host's outbound network policy permits access to the adsb.fi API.
+Live aircraft data comes from the adsb.fi open data API (https://opendata.adsb.fi) and needs no API key. Reference airport and runway data comes from the CSV files in `data/`.
 
-## Database
-SQLite is used to keep the project easy to run locally. It persists across restarts. For larger multi-user deployments, migrate the storage layer to PostgreSQL and use a dedicated worker/queue. The frontend and API contracts can remain similar.
+## What works
+
+- Overview and live map, with Worldwide and approximate India geographic-bounds filters.
+- Background adsb.fi collector (ten regional areas) and SQLite snapshot/history storage.
+- Flight Explorer search by callsign, ICAO24 or country, plus aircraft detail and locally stored history.
+- Infrastructure Explorer airport search by airport name, municipality, ident, ICAO or IATA code; runway details are available where the reference CSV has them.
+- Airport and runway reference data import from `data/airports.csv` and `data/runways.csv`.
+- Airport Intelligence and nearest-airport APIs.
+- Anomaly register with open/reviewed/resolved status. Anomaly candidates are automated review signals, not official safety determinations.
+- Analytics summary, country counts, and CSV exports of stored flight observations or anomaly records.
+
+## Important live-data limits
+
+- SkyWatch displays aircraft that adsb.fi reports for its ten regional areas (India, Middle East, Southeast Asia, Europe, North America East, East Asia and Australia). Receiver coverage is not complete, and no application can promise every aircraft in every country.
+- The browser refreshes the local snapshot every 20 seconds. Data refreshes in the background when API requests find stored data older than 10 minutes, and the `/cron-refresh` route forces a refresh.
+- adsb.fi rate limits and API terms can change. Keep the refresh interval conservative.
+- The India filter is an approximate geographic bounding box, not an official airspace/FIR boundary.
+- Flight history begins accumulating only after SkyWatch starts collecting. It cannot recreate past tracks that were never stored.
+- A local collector runs only while this computer and the backend process are running. For 24/7 service, host the backend on an always-on server.
+- Map tiles need internet access. The included CARTO/Leaflet map does not require a Google Maps API key.
+
+## Useful endpoints
+
+- `/api/health`
+- `/api/aircraft?scope=world` or `?scope=india`
+- `/api/flights/search?q=...`
+- `/api/flights/<icao24>/history`
+- `/api/airports/search?q=...`
+- `/api/airports/<id>/runways`
+- `/api/analytics/summary?scope=world`
+- `/api/analytics/countries?scope=world`
+- `/api/reports/export?scope=world&kind=activity`
+
+## Troubleshooting
+
+- **API key:** no key is needed for adsb.fi, and the map uses CARTO tiles, so no separate map key is needed either.
+- **Backend unavailable:** run `backend/start_windows.bat` and leave its terminal open.
+- **Feed delayed:** check `/api/health` for `last_error`, then check internet connectivity, adsb.fi access and rate limits.
+- **No aircraft:** wait for the first successful collector cycle; confirm `last_fetch_count` and `last_success_at` at `/api/health`. Some aircraft may have no position and therefore cannot appear on the map.
+- **Airport search empty:** verify that `data/airports.csv` and `data/runways.csv` are present. Startup imports them into the local SQLite database.
