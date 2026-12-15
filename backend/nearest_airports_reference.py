@@ -2,9 +2,10 @@
 import pandas as pd
 import requests
 from math import radians, sin, cos, sqrt, atan2
+import os
 
 # Load airport information
-airports = pd.read_csv("airports.csv")
+airports = pd.read_csv(os.path.join(os.path.dirname(_file_), "..", "data", "airports.csv"))
 
 # Enter aircraft ICAO24
 icao24 = input("Enter aircraft ICAO24 code: ").strip().lower()
