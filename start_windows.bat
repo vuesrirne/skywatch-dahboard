@@ -13,5 +13,5 @@ if not exist ".env" copy .env.example .env
 echo.
 echo Starting SkyWatch. Open http://127.0.0.1:8000
 echo Keep this terminal running for continuous local collection.
-python run.py
+python backend\run.py
 pause
